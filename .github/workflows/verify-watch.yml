@@ -1,0 +1,29 @@
+name: Focused Deno watcher tests
+on:
+  push:
+    branches: [verify/deno-37395]
+permissions:
+  contents: read
+jobs:
+  watcher:
+    if: github.repository == 'm-ahmadK/deno'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      RUSTUP_TOOLCHAIN: 1.95.0
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+      CARGO_BUILD_JOBS: '3'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 4171982d65583e0478de12e872a43eda033af995
+          persist-credentials: false
+      - run: rustup toolchain install 1.95.0 --profile minimal
+      - run: cargo build --locked -p deno -p denort -p test_server --bin deno --bin denort --bin test_server
+      - run: cargo test --locked -p deno --lib watch_selection_respects_batch_boundaries
+      - shell: bash
+        run: |
+          set -eo pipefail
+          cargo test --locked -p integration_tests --test integration -- '::watcher::' 2>&1 | tee "$RUNNER_TEMP/watch.log"
+          grep -E '[1-9][0-9]* passed' "$RUNNER_TEMP/watch.log"
