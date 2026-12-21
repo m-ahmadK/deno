@@ -19,6 +19,8 @@ jobs:
         with:
           ref: 4171982d65583e0478de12e872a43eda033af995
           persist-credentials: false
+      - run: git submodule update --init --depth=1 -- tests/util/std
+      - run: test -f tests/util/std/assert/equals.ts
       - run: rustup toolchain install 1.95.0 --profile minimal
       - run: cargo build --locked -p deno -p denort -p test_server --bin deno --bin denort --bin test_server
       - run: cargo test --locked -p deno --lib watch_selection_respects_batch_boundaries
